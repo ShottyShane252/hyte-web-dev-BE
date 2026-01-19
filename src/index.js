@@ -79,6 +79,11 @@ app.delete('/api/items/:id', (req, res) => {
   res.status(204).send();
 });
 
+app.get('/', (req, res) => {
+  res.send('API is running');
+});
+
+
 /**
  * 404 handler for non-existing resources
  */
