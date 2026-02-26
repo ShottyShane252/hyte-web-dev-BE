@@ -1,79 +1,102 @@
-// HUOM: mokkidata on poistettu modelista
-//import users from '../models/user-model.js';
-
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import {
-  getAllUsers,
-  getUserById,
   addUser,
   findUserByUsername,
-} from '../models/user-model.js';
+  listAllUsers,
+  // getUserById,
+  updateUserById,
+  // deleteUserById
+  } from '../models/user-model.js';
 
-
-// TODO: lisää tietokantafunktiot user modeliin //DONE
+// TODO: lisää tietokantafunktiot user modeliin
 // ja käytä niitä täällä
 
-// TODO: refaktoroi tietokantafunktiolle
-const getUsers =  async (req, response) => {
-  const user = await getAllUsers();
+// TODO: getUserById
+// TODO: putUserById
+// TODO: deleteUserById
+
+
+const getUsers = async (req, response) => {
+  const users = await listAllUsers();
   response.json(users);
 };
 
-// TODO: getUserById
-const getUserByIdcontroller = async (req, res) => {
-  const id = req.params.id;
-  const user = await getUserByIdcontroller(id);
-
-  if (!user) {
-    return res.status(404).json({error: 'user not found'});
-  }
-
-  res.json(user);
-};
-
-// TODO: putUserById
-
-// TODO: deleteUserById
 
 // Käyttäjän lisäys (rekisteröityminen)
-// TODO: refaktoroi tietokantafunktiolle
-const postUser = async (req, res) => {
-  const {username, password, email} = req.body;
-
-  if (!(username && password && email)) {
-    return res.status(400).json({error: 'required fields missing'});
+const postUser = async (pyynto, vastaus) => {
+  const newUser = pyynto.body;
+  // Uusilla käyttäjillä pitää olla kaikki vaaditut ominaisuudet tai palautetaan virhe
+  // itse koodattu erittäin yksinkertainen syötteen validointi
+  if (!(newUser.username && newUser.password && newUser.email)) {
+    return vastaus.status(400).json({error: 'required fields missing'});
   }
+  // HUOM: ÄLÄ ikinä loggaa käyttäjätietoja ensimmäisten pakollisten testien jälkeen!!! (tietosuoja)
+  //console.log('registering new user', newUser);
 
-  const insertId = await addUser({username, password, email});
-
-  res.status(201).json({
-    message: 'new user added',
-    user_id: insertId
-  });
+  // Lasketaan salasanasta tiiviste (hash)
+  const hash = await bcrypt.hash(newUser.password, 10);
+  //console.log('salasanatiiviste:', hash);
+  // Korvataan selväkielinen salasana tiivisteellä ennen kantaan tallennusta
+  newUser.password = hash;
+  const newUserId = await addUser(newUser);
+  vastaus.status(201).json({message: 'new user added', user_id: newUserId});
 };
-
 
 // Tietokantaversio valmis
 const postLogin = async (req, res) => {
-  const {username, password} = req.body;
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ error: 'username and password required' });
+  }
 
   const user = await findUserByUsername(username);
 
   if (!user) {
-    return res.status(404).json({error: 'user not found'});
+    return res.status(401).json({ error: 'invalid credentials' });
   }
 
-  if (user.password !== password) {
-    return res.status(403).json({error: 'invalid password'});
+  const passwordMatch = await bcrypt.compare(password, user.password);
+
+  if (!passwordMatch) {
+    return res.status(401).json({ error: 'invalid credentials' });
   }
 
   delete user.password;
 
-  res.json({message: 'login ok', user});
+  const token = jwt.sign(
+    {
+      user_id: user.user_id,
+      username: user.username,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+  );
+
+  return res.json({
+    message: 'login ok',
+    user,
+    token
+  });
 };
 
-export {
-  getUsers,
-  getUserByIdcontroller,
-  postUser,
-  postLogin,
-  };
+// Get user information stored inside token
+const getMe = (req, res) => {
+  res.json(req.user);
+};
+
+const putUser = async (req, res) => {
+  if (req.user.user_id !== Number(req.params.id)) {
+    return res.status(403).json({error: 'forbidden'});
+  }
+
+  const affectedRows = await updateUserById(req.params.id, req.body);
+  if (affectedRows > 0) {
+    res.json({message: 'user updated'});
+  } else {
+    res.status(404).json({message: 'user not found'});
+  }
+};
+
+export {getUsers, postUser, postLogin, getMe, putUser};

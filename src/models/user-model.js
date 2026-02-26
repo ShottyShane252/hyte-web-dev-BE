@@ -1,74 +1,55 @@
-import promisePool from "../utils/database.js";
+import promisePool from '../utils/database.js';
 
-//GET api users
-const getAllUsers = async () => {
-  const [rows] = await promisePool.execute(
-    `SELECT user_id, username, email, created_at, user_level
-    From Users`
-  );
+
+// TODO: lisää modelit ja muokkaa kontrollerit reiteille:
+// GET /api/users/:id - get user by id
+
+// GET /api/users - list all users
+const listAllUsers = async () => {
+  const sql = 'SELECT username, created_at FROM Users';
+  const [rows] = await promisePool.query(sql);
   return rows;
 };
 
-//GET userbyid
-const getUserById = async (id) => {
-   const [rows] = await promisePool.execute(
-    `SELECT user_id, username, email, created_at, user_level
-     FROM Users
-     WHERE user_id = ?`,
-    [id]
-  );
-  return rows[0];
-};
-
-
-//POST adduser
+// POST /api/users - add a new user
 const addUser = async (user) => {
-  const { username, password, email } = user;
-
-  const [result] = await promisePool.execute(
-    `INSERT INTO Users (username, password, email)
-     VALUES (?, ?, ?)`,
-    [username, password, email]
-  );
-
-  return result.insertId;
+  const {username, password, email} = user;
+  const sql = `INSERT INTO Users (username, password, email)
+               VALUES (?, ?, ?)`;
+  const params = [username, password, email];
+  try {
+    const result = await promisePool.execute(sql, params);
+    //console.log('insert result', result);
+    return {user_id: result[0].insertId};
+  } catch (e) {
+    console.error('error', e.message);
+    return {error: e.message};
+  }
 };
 
+// Huom: virheenkäsittely puuttuu
 const findUserByUsername = async (username) => {
   const sql = 'SELECT * FROM Users WHERE username = ?';
   const [rows] = await promisePool.execute(sql, [username]);
   return rows[0];
 };
 
+const updateUserById = async (id, userData) => {
+  const { username, email } = userData;
 
+  const sql = `
+    UPDATE Users
+    SET username = ?, email = ?
+    WHERE user_id = ?
+  `;
 
-export {getAllUsers, getUserById, addUser, findUserByUsername};
+  const [result] = await promisePool.execute(sql, [
+    username,
+    email,
+    id
+  ]);
 
+  return result.affectedRows;
+};
 
-/*
- * Mock data and endpoints for users resource
- */
-
-/* const users = [
-  {
-    id: 1,
-    username: 'johndoe',
-    password: 'password1',
-    email: 'johndoe@example.com',
-  },
-  {
-    id: 2,
-    username: 'janedoe',
-    password: 'password2',
-    email: 'janedoe@example.com',
-  },
-  {
-    id: 3,
-    username: 'bobsmith',
-    password: 'password3',
-    email: 'bobsmith@example.com',
-  },
-];
-
-
- */
+export {findUserByUsername, addUser, listAllUsers, updateUserById};
