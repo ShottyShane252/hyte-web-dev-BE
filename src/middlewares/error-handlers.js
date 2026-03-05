@@ -17,4 +17,20 @@ const validationErrorHandler = (req, res, next) => {
   next();
 };
 
-export {validationErrorHandler};
+const notFoundHandler = (req, res, next) => {
+  const error = new Error(`Not found - ${req.originalUrl}`);
+  error.status = 404;
+  next(error);
+};
+
+const errorHandler = (err, req, res, next) => {
+  res.status(err.status || 500).json({
+    error: {
+      message: err.message,
+      status: err.status || 500,
+    },
+  });
+};
+
+
+export {validationErrorHandler, notFoundHandler, errorHandler};

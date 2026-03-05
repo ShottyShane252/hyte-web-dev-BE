@@ -1,8 +1,8 @@
 # Test HTTP requests
 ### use with: REST Client extension
 @apiurl = http://localhost:3000/api
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo5LCJ1c2VybmFtZSI6ImRvbmFsZDIiLCJlbWFpbCI6ImRvbmFsZDJAZXhhbXBsZS5jb20iLCJjcmVhdGVkX2F0IjoiMjAyNi0wMi0yM1QxMjowMzozNS4wMDBaIiwidXNlcl9sZXZlbCI6InJlZ3VsYXIiLCJpYXQiOjE3NzIwOTI5ODUsImV4cCI6MTc3MjE3OTM4NX0.WyWlZfBk0jIcIDfVuTu6UeSP2EhJvCiEe2vTHwH8XKI
-### GET all items
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJ1c2VybmFtZSI6ImRpaWRhYWJhIiwiZW1haWwiOiJkQGV4YW1wbGUuY29tIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDMtMDNUMDg6NTk6MjIuMDAwWiIsInVzZXJfbGV2ZWwiOiJyZWd1bGFyIiwiaWF0IjoxNzcyNTI5NjA3LCJleHAiOjE3NzI2MTYwMDd9.i3W5SDhHu3IEgDjGgv0wwL1-9sbfVkyb_zAcJA_bh6g
+
 GET {{apiurl}}/items
 
 ### GET item with id 1
@@ -57,8 +57,8 @@ POST {{apiurl}}/users/login
 Content-Type: application/json
 
 {
-  "username": "donald2",
-  "password": "duck"
+  "username": "diidaaba",
+  "password": "duckpass"
 }
 
 ### Get user info by token
