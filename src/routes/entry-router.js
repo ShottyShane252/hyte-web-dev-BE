@@ -22,18 +22,18 @@ entryRouter.route('/').get(authenticateToken, getEntries).post(
 
   body('mood')
     .optional()
-    .isInt({ min: 1, max: 5 })
-    .withMessage('Mood must be between 1 and 5'),
+    .isIn(['great', 'good', 'okay', 'bad'])
+    .withMessage('Mood must be great, good, okay, or bad'),
 
   body('weight')
-    .optional()
+    .optional({nullable: true})
     .isFloat({ min: 1 })
     .withMessage('Weight must be a positive number'),
 
   body('sleep_hours')
-    .optional()
-    .isFloat({ min: 0, max: 24 })
-    .withMessage('Sleep hours must be between 0 and 24'),
+  .optional()
+  .isInt({ min: 0, max: 24 })
+  .withMessage('Sleep hours must be an integer between 0 and 24'),
 
   body('notes')
     .optional()

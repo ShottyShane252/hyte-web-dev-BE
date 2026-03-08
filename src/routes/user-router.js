@@ -9,6 +9,8 @@ import {
 import {authenticateToken} from '../middlewares/authentication.js';
 import {validationErrorHandler} from '../middlewares/error-handlers.js';
 
+
+
 const userRouter = express.Router();
 
 // Users resource endpoints
@@ -24,7 +26,10 @@ userRouter
     validationErrorHandler,
     postUser,
   );
-
+//TEMP
+userRouter.get('/login-test', (req, res) => {
+  res.json({ message: 'userRouter login route exists' });
+});
 // POST user login
 userRouter.post('/login', postLogin);
 

@@ -1,8 +1,7 @@
 # Test HTTP requests
 ### use with: REST Client extension
 @apiurl = http://localhost:3000/api
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJ1c2VybmFtZSI6ImRpaWRhYWJhIiwiZW1haWwiOiJkQGV4YW1wbGUuY29tIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDMtMDNUMDg6NTk6MjIuMDAwWiIsInVzZXJfbGV2ZWwiOiJyZWd1bGFyIiwiaWF0IjoxNzcyNTI5NjA3LCJleHAiOjE3NzI2MTYwMDd9.i3W5SDhHu3IEgDjGgv0wwL1-9sbfVkyb_zAcJA_bh6g
-
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1LCJ1c2VybmFtZSI6ImRpaWRhYWJhIiwiZW1haWwiOiJkQGV4YW1wbGUuY29tIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDMtMDNUMDg6NTk6MjIuMDAwWiIsInVzZXJfbGV2ZWwiOiJyZWd1bGFyIiwiaWF0IjoxNzcyOTc4NzA0LCJleHAiOjE3NzMwNjUxMDR9.LiL9H7vvVbqdfqxWIHafd0B_d78KN25ShhM6Oj1a3s4
 GET {{apiurl}}/items
 
 ### GET item with id 1
@@ -38,9 +37,9 @@ POST {{apiurl}}/users
 Content-Type: application/json
 
 {
-  "username": "diidaaba",
+  "username": "diidaaba1",
   "password": "duckpass",
-  "email": "d@example.com"
+  "email": "d2@example.com"
 }
 
 ### Register new user FAIL (email missing)
@@ -51,6 +50,7 @@ Content-Type: application/json
   "username": "donald",
   "password": "duck"
 }
+//TOKEN HERE
 
 ### User login
 POST {{apiurl}}/users/login

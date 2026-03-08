@@ -9,6 +9,11 @@ const hostname = '127.0.0.1';
 const app = express();
 const port = 3000;
 
+//TEMP
+app.get('/api/test-login-route', (req, res) => {
+  res.json({ message: 'server is running updated code' });
+});
+
 // enable CORS requests
 app.use(cors());
 
